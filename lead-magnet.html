@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تست DNA صوتی برند | Persio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0E8;
+    --bg-dark: #1A1714;
+    --ink: #1A1714;
+    --ink-muted: #6B6358;
+    --ink-faint: #B8AFA3;
+    --accent: #C4541A;
+    --accent-light: #E8682A;
+    --card-bg: #FFFFFF;
+    --border: #D6CFC5;
+    --border-dark: #2C2824;
+    --success: #2D6A4F;
+    --font: 'Vazirmatn', sans-serif;
+    --radius: 4px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    direction: rtl;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ─── LAYOUT ─── */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    padding: 28px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+
+  .logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .header-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* ─── PROGRESS ─── */
+  .progress-container {
+    padding: 20px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    min-width: 60px;
+    text-align: left;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    animation: fadeSlideIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── INTRO SCREEN ─── */
+  .intro-screen {
+    justify-content: center;
+    padding: 60px 0 40px;
+    gap: 0;
+  }
+
+  .intro-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .intro-headline {
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+
+  .intro-headline em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .intro-body {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--ink-muted);
+    max-width: 520px;
+    margin-bottom: 48px;
+    font-weight: 400;
+  }
+
+  .intro-meta {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 48px;
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta-number {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .meta-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .divider-v {
+    width: 1px;
+    background: var(--border);
+    align-self: stretch;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--ink);
+    color: white;
+    padding: 18px 36px;
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: var(--transition);
+    text-decoration: none;
+    letter-spacing: -0.3px;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(196, 84, 26, 0.25);
+  }
+
+  .btn-primary .arrow {
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+
+  .btn-primary:hover .arrow { transform: translateX(-6px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 14px 24px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: var(--transition);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  /* ─── QUESTION SCREEN ─── */
+  .question-screen {
+    padding: 48px 0 40px;
+    gap: 0;
+  }
+
+  .q-step {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-size: clamp(22px, 4.5vw, 32px);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .q-subtext {
+    font-size: 15px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+
+  /* ─── OPTIONS ─── */
+  .options-grid {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .options-grid.two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .option-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: right;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option-card:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(26,23,20,0.08);
+  }
+
+  .option-card.selected {
+    border-color: var(--accent);
+    background: #FFF5F0;
+  }
+
+  .option-card.selected .option-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .option-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  .option-desc {
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    position: relative;
+  }
+
+  .option-check {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: white;
+    font-size: 11px;
+  }
+
+  /* ─── TEXT INPUT ─── */
+  .text-input {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    resize: vertical;
+    min-height: 120px;
+    transition: border-color 0.2s;
+    direction: rtl;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: var(--ink);
+  }
+
+  .text-input::placeholder { color: var(--ink-faint); }
+
+  .input-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 28px;
+  }
+
+  /* ─── NAV BUTTONS ─── */
+  .q-nav {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── LOADING SCREEN ─── */
+  .loading-screen {
+    justify-content: center;
+    align-items: center;
+    padding: 60px 0;
+    text-align: center;
+    gap: 0;
+  }
+
+  .loading-ring {
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 32px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .loading-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .loading-step {
+    font-size: 13px;
+    color: var(--ink-faint);
+    transition: color 0.4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .loading-step.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .loading-step.done { color: var(--success); }
+
+  .step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  /* ─── RESULT SCREEN ─── */
+  .result-screen {
+    padding: 40px 0 60px;
+    gap: 0;
+  }
+
+  .result-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .result-archetype {
+    font-size: clamp(34px, 7vw, 56px);
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .result-subtitle {
+    font-size: 17px;
+    color: var(--ink-muted);
+    line-height: 1.7;
+    margin-bottom: 40px;
+    max-width: 560px;
+  }
+
+  /* ─── SCORE BANDS ─── */
+  .score-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .score-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--border);
+  }
+
+  .score-card.high::after { background: var(--accent); }
+  .score-card.mid::after { background: #C49A1A; }
+  .score-card.low::after { background: var(--ink-faint); }
+
+  .score-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .score-value {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .score-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  /* ─── VOICE WORDS ─── */
+  .words-section {
+    background: var(--bg-dark);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    margin-bottom: 28px;
+    color: white;
+  }
+
+  .words-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 16px;
+  }
+
+  .words-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .word-tag {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 100px;
+    letter-spacing: -0.2px;
+  }
+
+  .word-tag.positive {
+    background: rgba(196, 84, 26, 0.25);
+    color: #F0945A;
+    border: 1px solid rgba(196, 84, 26, 0.3);
+  }
+
+  .word-tag.negative {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255,255,255,0.1);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255,255,255,0.3);
+  }
+
+  .words-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin: 16px 0;
+  }
+
+  /* ─── SAMPLE CAPTION ─── */
+  .caption-section {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .caption-header {
+    background: var(--ink);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .caption-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .caption-body {
+    padding: 24px;
+    background: var(--card-bg);
+  }
+
+  .caption-text {
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--ink);
+    font-style: italic;
+    border-right: 3px solid var(--accent);
+    padding-right: 16px;
+  }
+
+  /* ─── WARNING BOX ─── */
+  .warning-box {
+    background: #FFF5F0;
+    border: 1.5px solid #E8B49A;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 36px;
+  }
+
+  .warning-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .warning-text {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  /* ─── CTA SECTION ─── */
+  .cta-section {
+    background: var(--bg-dark);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: 'PERSIO';
+    position: absolute;
+    font-size: 120px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.03);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    letter-spacing: -4px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .cta-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .cta-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: white;
+    letter-spacing: -0.8px;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .cta-body {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cta-form {
+    display: flex;
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto 16px;
+  }
+
+  .cta-input {
+    flex: 1;
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--ink);
+    background: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    direction: rtl;
+    min-width: 0;
+  }
+
+  .cta-input:focus { outline: 2px solid var(--accent); }
+  .cta-input::placeholder { color: #999; }
+
+  .cta-submit {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--transition);
+  }
+
+  .cta-submit:hover {
+    background: var(--accent-light);
+    transform: translateY(-1px);
+  }
+
+  .cta-note {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── SHARE SECTION ─── */
+  .share-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .share-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 12px;
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 18px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .share-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* ─── FOOTER ─── */
+  .site-footer {
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+
+  .footer-brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .footer-brand span { color: var(--accent); }
+
+  .footer-copy {
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .app { padding: 0 16px; }
+    .intro-meta { gap: 20px; }
+    .score-section { grid-template-columns: 1fr; }
+    .options-grid.two-col { grid-template-columns: 1fr; }
+    .cta-form { flex-direction: column; }
+    .cta-input, .cta-submit { width: 100%; }
+    .result-archetype { font-size: 34px; }
+    .cta-title { font-size: 22px; }
+    .cta-section { padding: 28px 20px; }
+    .words-section { padding: 20px; }
+    .caption-body { padding: 18px; }
+  }
+
+  /* ─── SUCCESS ─── */
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    color: var(--success);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .success-msg.visible { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <a class="logo" href="#">PERSIO<span>.</span></a>
+    <span class="header-label">تست DNA صوتی برند</span>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-container" id="progressContainer" style="display:none; flex-direction:row;">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-text" id="progressText">سوال ۱ از ۶</span>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: INTRO                   -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen intro-screen active" id="screen-intro">
+    <p class="intro-eyebrow">ابزار رایگان Persio</p>
+    <h1 class="intro-headline">صدای برندت<br>کدام است؟</h1>
+    <p class="intro-body">
+      اگر محتوایت شبیه همه است، مشکل از محتوا نیست — مشکل از نداشتن «صدا» است.
+      این تست در ۶ سوال، DNA صوتی برندت را تشخیص می‌دهد و یک گزارش شخصی برایت می‌سازد.
+    </p>
+
+    <div class="intro-meta">
+      <div class="meta-item">
+        <span class="meta-number">۶</span>
+        <span class="meta-label">سوال هدفمند</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="meta-item">
+        <span class="meta-number">۳</span>
+        <span class="meta-label">دقیقه وقت</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="meta-item">
+        <span class="meta-number">۱</span>
+        <span class="meta-label">گزارش شخصی</span>
+      </div>
+    </div>
+
+    <div>
+      <button class="btn-primary" onclick="startQuiz()">
+        شروع تست
+        <span class="arrow">←</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: Q1                      -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen question-screen" id="screen-q1">
+    <p class="q-step">سوال ۱ از ۶</p>
+    <h2 class="q-text">وقتی محتوا تولید می‌کنی، نقش اصلی‌ات چیست؟</h2>
+    <p class="q-subtext">صادقانه‌ترین پاسخ را انتخاب کن.</p>
+
+    <div class="options-grid" id="q1-options">
+      <div class="option-card" onclick="selectOption('q1', 'educator', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">آموزش‌دهنده</span>
+        <span class="option-desc">مخاطب از من یاد می‌گیرد. هدفم انتقال دانش است.</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q1', 'entertainer', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">سرگرم‌کننده</span>
+        <span class="option-desc">مخاطب با من حال می‌کند. لحن گرم و شوخ دارم.</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q1', 'challenger', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">چالش‌گر</span>
+        <span class="option-desc">من وضع موجود را زیر سوال می‌برم. حرف‌هایی می‌زنم که کسی جرئتش را ندارد.</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q1', 'curator', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">کیوریتور</span>
+        <span class="option-desc">اطلاعات پراکنده را جمع می‌کنم و خلاصه می‌دهم.</span>
+      </div>
+    </div>
+
+    <div class="q-nav">
+      <button class="btn-secondary" onclick="goBack('intro')">← بازگشت</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: Q2                      -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen question-screen" id="screen-q2">
+    <p class="q-step">سوال ۲ از ۶</p>
+    <h2 class="q-text">مخاطب اصلی‌ات کیست؟</h2>
+    <p class="q-subtext">با کدام گروه بیشترین تطابق داری؟</p>
+
+    <div class="options-grid two-col" id="q2-options">
+      <div class="option-card" onclick="selectOption('q2', 'creator', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">کریتور / اینفلوئنسر</span>
+        <span class="option-desc">افرادی که خودشان هم محتوا می‌سازند</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q2', 'business', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">صاحب کسب‌وکار</span>
+        <span class="option-desc">مدیران و کارآفرینان</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q2', 'professional', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">متخصص / مشاور</span>
+        <span class="option-desc">پزشک، وکیل، مربی، مشاور</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q2', 'general', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">عموم مردم</span>
+        <span class="option-desc">مخاطب عام با علایق متنوع</span>
+      </div>
+    </div>
+
+    <div class="q-nav">
+      <button class="btn-secondary" onclick="goBack('q1')">← بازگشت</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: Q3                      -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen question-screen" id="screen-q3">
+    <p class="q-step">سوال ۳ از ۶</p>
+    <h2 class="q-text">لحن طبیعی‌ات در صحبت کردن چگونه است؟</h2>
+    <p class="q-subtext">اگر دوستت بخواهد تو را در یک کلمه توصیف کند، چه می‌گوید؟</p>
+
+    <div class="options-grid" id="q3-options">
+      <div class="option-card" onclick="selectOption('q3', 'warm', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">گرم و صمیمی</span>
+        <span class="option-desc">مثل یک دوست قدیمی که برایت وقت می‌گذارد</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q3', 'bold', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">قاطع و بی‌پرده</span>
+        <span class="option-desc">حرفم را می‌زنم، حتی اگر خوش‌آیند نباشد</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q3', 'analytical', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">تحلیلی و دقیق</span>
+        <span class="option-desc">با داده و منطق حرف می‌زنم</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q3', 'playful', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">شوخ‌طبع و خلاق</span>
+        <span class="option-desc">سعی می‌کنم همیشه جذاب باشم</span>
+      </div>
+    </div>
+
+    <div class="q-nav">
+      <button class="btn-secondary" onclick="goBack('q2')">← بازگشت</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: Q4                      -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen question-screen" id="screen-q4">
+    <p class="q-step">سوال ۴ از ۶</p>
+    <h2 class="q-text">بزرگ‌ترین مشکل فعلی محتوایت چیست؟</h2>
+    <p class="q-subtext">صادقانه انتخاب کن.</p>
+
+    <div class="options-grid" id="q4-options">
+      <div class="option-card" onclick="selectOption('q4', 'nosound', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«شبیه بقیه شده»</span>
+        <span class="option-desc">محتوا دارم ولی هیچ چیز خاصی ندارم که مخاطب یادش بماند</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q4', 'nosystem', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«بی‌نظم است»</span>
+        <span class="option-desc">گاهی خیلی پست می‌گذارم، گاهی ماه‌هاست سکوت کرده‌ام</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q4', 'noresult', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«نتیجه نمی‌دهد»</span>
+        <span class="option-desc">محتوا تولید می‌کنم ولی به فروش یا لید تبدیل نمی‌شود</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q4', 'notime', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«وقت ندارم»</span>
+        <span class="option-desc">می‌دانم چه کار کنم ولی کمبود وقت مانع است</span>
+      </div>
+    </div>
+
+    <div class="q-nav">
+      <button class="btn-secondary" onclick="goBack('q3')">← بازگشت</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: Q5                      -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen question-screen" id="screen-q5">
+    <p class="q-step">سوال ۵ از ۶</p>
+    <h2 class="q-text">اگر برندت یک شخص بود، کدام جمله را می‌گفت؟</h2>
+    <p class="q-subtext">آن یک جمله که نشان می‌دهد این برند کیست.</p>
+
+    <div class="options-grid" id="q5-options">
+      <div class="option-card" onclick="selectOption('q5', 'honest', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«بگذار حقیقت را بگویم»</span>
+        <span class="option-desc">حتی اگر ناراحت‌کننده باشد</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q5', 'guide', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«بیا نشانت بدهم چطور»</span>
+        <span class="option-desc">راهنما و معلم</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q5', 'friend', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«می‌فهمم چه حسی داری»</span>
+        <span class="option-desc">همدل و نزدیک</span>
+      </div>
+      <div class="option-card" onclick="selectOption('q5', 'rebel', this)">
+        <span class="option-check">✓</span>
+        <span class="option-label">«این راه اشتباه است»</span>
+        <span class="option-desc">خلاف جریان می‌رود</span>
+      </div>
+    </div>
+
+    <div class="q-nav">
+      <button class="btn-secondary" onclick="goBack('q4')">← بازگشت</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: Q6 (text input)         -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen question-screen" id="screen-q6">
+    <p class="q-step">سوال ۶ از ۶ — آخرین سوال</p>
+    <h2 class="q-text">یک جمله از محتوای اخیرت را اینجا بنویس</h2>
+    <p class="q-subtext">هر جمله‌ای که در پست، کپشن یا استوری اخیرت نوشتی. اگر ندارید، یک جمله بنویس که فکر می‌کنی نشان‌دهنده صدای برندت است.</p>
+
+    <textarea class="text-input" id="q6-text" placeholder="مثال: «امروز می‌خواهم درباره یک اشتباه رایج در بازاریابی محتوا حرف بزنم که خودم هم مرتکبش شدم...»"></textarea>
+    <p class="input-hint">این جمله فقط برای شخصی‌سازی نتیجه استفاده می‌شود.</p>
+
+    <div class="q-nav">
+      <button class="btn-primary" onclick="submitQuiz()">
+        مشاهده نتایج
+        <span class="arrow">←</span>
+      </button>
+      <button class="btn-secondary" onclick="goBack('q5')">← بازگشت</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: LOADING                 -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen loading-screen" id="screen-loading">
+    <div class="loading-ring"></div>
+    <p class="loading-title">در حال تحلیل صدای برند تو...</p>
+    <ul class="loading-steps" id="loadingSteps">
+      <li class="loading-step" id="ls1"><span class="step-dot"></span>بررسی لحن و سبک</li>
+      <li class="loading-step" id="ls2"><span class="step-dot"></span>شناسایی نوع ارتباط برند</li>
+      <li class="loading-step" id="ls3"><span class="step-dot"></span>انتخاب کلمات کلیدی صدا</li>
+      <li class="loading-step" id="ls4"><span class="step-dot"></span>ساخت نمونه کپشن اختصاصی</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════ -->
+  <!-- SCREEN: RESULT                  -->
+  <!-- ═══════════════════════════════ -->
+  <div class="screen result-screen" id="screen-result">
+    <p class="result-eyebrow">DNA صوتی برند تو</p>
+    <h1 class="result-archetype" id="resultArchetype">مشاور چالش‌گر</h1>
+    <p class="result-subtitle" id="resultSubtitle">لحنت صادق و بی‌پرده است. حرف‌هایی می‌زنی که بقیه از آن فرار می‌کنند. این قوی‌ترین دارایی برند توست — اما فقط وقتی سیستم‌مند باشد.</p>
+
+    <!-- SCORES -->
+    <div class="score-section" id="scoreSection">
+      <!-- populated by JS -->
+    </div>
+
+    <!-- VOICE WORDS -->
+    <div class="words-section">
+      <p class="words-title">کلماتی که صدایت باید داشته باشد</p>
+      <div class="words-container" id="positiveWords"></div>
+      <div class="words-divider"></div>
+      <p class="words-title">کلماتی که باید از آن‌ها فرار کنی</p>
+      <div class="words-container" id="negativeWords"></div>
+    </div>
+
+    <!-- SAMPLE CAPTION -->
+    <div class="caption-section">
+      <div class="caption-header">
+        <span class="caption-dot"></span>
+        نمونه کپشن با صدای برند تو
+      </div>
+      <div class="caption-body">
+        <p class="caption-text" id="sampleCaption"></p>
+      </div>
+    </div>
+
+    <!-- WARNING -->
+    <div class="warning-box">
+      <p class="warning-title">⚠️ مشکلی که الان داری</p>
+      <p class="warning-text" id="warningText"></p>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-section">
+      <p class="cta-eyebrow">قدم بعدی</p>
+      <h2 class="cta-title">می‌خواهی این صدا را سیستم کنیم؟</h2>
+      <p class="cta-body">ما یک Brand Voice Document کامل برایت می‌سازیم و آن را داخل یک سیستم محتوایی می‌ریزیم که تیمت بتواند اجرایش کند.</p>
+
+      <div class="cta-form" id="ctaForm">
+        <input type="email" class="cta-input" id="emailInput" placeholder="ایمیل کاری‌ات را وارد کن" dir="ltr">
+        <button class="cta-submit" onclick="submitEmail()">دریافت مشاوره رایگان</button>
+      </div>
+      <div class="success-msg" id="successMsg">✓ ایمیل ثبت شد — تیم Persio ظرف ۲۴ ساعت با تو تماس می‌گیرد.</div>
+      <p class="cta-note">بدون اسپم. بدون تماس فروش اجباری. فقط یک مکالمه صادقانه.</p>
+    </div>
+
+    <!-- SHARE -->
+    <div class="share-section">
+      <p class="share-label">نتیجه‌ات را به اشتراک بگذار</p>
+      <button class="share-btn" onclick="shareResult()">
+        📋 کپی نتیجه
+      </button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <span class="footer-brand">PERSIO<span>.</span></span>
+    <span class="footer-copy">سیستم محتوا، نه فقط محتوا</span>
+  </footer>
+
+</div>
+
+<script>
+// ─── STATE ───
+const answers = {};
+const TOTAL_QUESTIONS = 6;
+let currentQ = 0;
+
+// ─── ARCHETYPES DATABASE ───
+const archetypes = {
+  challenger_honest: {
+    name: 'مشاور چالش‌گر',
+    subtitle: 'لحنت صادق و بی‌پرده است. حرف‌هایی می‌زنی که بقیه از آن فرار می‌کنند. این قوی‌ترین دارایی برند توست — اما فقط وقتی سیستم‌مند باشد.',
+    scores: [
+      { label: 'صداقت', value: 91, note: 'قوی‌ترین بُعد صدایت', level: 'high' },
+      { label: 'تخصص', value: 78, note: 'قابل تقویت با ساختار', level: 'mid' },
+      { label: 'شخصیت', value: 85, note: 'متمایز از بقیه', level: 'high' },
+      { label: 'تمایز', value: 70, note: 'هنوز نیاز به تعریف دارد', level: 'mid' }
+    ],
+    positive: ['صادق', 'بی‌پرده', 'واقعی', 'دقیق', 'مستقیم'],
+    negative: ['بهترین', 'تضمینی', 'فوق‌العاده', 'شگفت‌انگیز', 'رایگان'],
+    caption: 'سه ماه است دارید پول به آژانس می‌دهید. یک سوال: آخرین بار کِی گزارشی دیدید که عدد فروش داشته باشد؟ اگر جواب «هیچ‌وقت» است، مشکل محتوا نیست — مشکل نداشتن سیستم است.',
+    warning: 'صدای چالش‌گر داری، اما بدون ساختار، این صدا پراکنده به نظر می‌رسد. مخاطب می‌بیند که «متفاوتی» اما نمی‌فهمد دقیقاً چرا باید به تو اعتماد کند. یک Brand Voice Document همین شکاف را پر می‌کند.'
+  },
+  warm_educator: {
+    name: 'معلم گرم',
+    subtitle: 'مخاطبت احساس می‌کند یک دوست مطمئن پیدا کرده. این نادر است. ارزش داری — اما باید این صدا را سیستم‌مند کنی وگرنه هر ماه از صفر شروع می‌کنی.',
+    scores: [
+      { label: 'صداقت', value: 82, note: 'طبیعی و قابل اعتماد', level: 'high' },
+      { label: 'تخصص', value: 88, note: 'مخاطب چیزی یاد می‌گیرد', level: 'high' },
+      { label: 'شخصیت', value: 74, note: 'می‌توانی تیزتر باشی', level: 'mid' },
+      { label: 'تمایز', value: 62, note: 'خطر: «مثل بقیه» شدن', level: 'low' }
+    ],
+    positive: ['صمیمی', 'قابل اعتماد', 'واضح', 'صبور', 'همراه'],
+    negative: ['متخصص ما', 'تیم حرفه‌ای', 'بهترین', 'فوری', 'تضمینی'],
+    caption: 'قبل از اینکه بپرسی «چرا فالوورهایت نمی‌خرند»، بپرس «آیا آن‌ها واقعاً می‌دانند تو چطور می‌توانی کمکشان کنی؟» — اغلب جواب این سوال همه چیز را روشن می‌کند.',
+    warning: 'صدای گرمی داری که مخاطب دوستش دارد، اما «گرم بودن» به تنهایی فروش نمی‌آورد. باید این گرمی را با یک موضع مشخص ترکیب کنی — چیزی که برندت را از هزار آموزش‌دهنده دیگر جدا کند.'
+  },
+  analytical_expert: {
+    name: 'متخصص تحلیلی',
+    subtitle: 'با داده و منطق حرف می‌زنی. در دنیایی که همه وعده می‌دهند، تو اثبات می‌کنی. این ارزشمند است — اما فقط وقتی که مخاطب بتواند «انسانی» بودن تو را هم حس کند.',
+    scores: [
+      { label: 'صداقت', value: 88, note: 'اعداد دروغ نمی‌گویند', level: 'high' },
+      { label: 'تخصص', value: 94, note: 'قوی‌ترین بُعد صدایت', level: 'high' },
+      { label: 'شخصیت', value: 58, note: 'باید گرم‌تر بشود', level: 'low' },
+      { label: 'تمایز', value: 76, note: 'داده‌محور بودن نادر است', level: 'mid' }
+    ],
+    positive: ['دقیق', 'مستند', 'قابل تکرار', 'مبتنی بر داده', 'شفاف'],
+    negative: ['احتمالاً', 'شاید', 'حس می‌کنم', 'همه می‌گویند', 'معمولاً'],
+    caption: '۷۳٪ از بودجه مارکتینگ شرکت‌های ایرانی صرف محتوایی می‌شود که هیچ KPI مشخصی ندارد. این عدد واقعی است. سوال این است: تو جزء آن ۷۳٪ هستی یا نه؟',
+    warning: 'صدای تحلیلی داری که اعتماد می‌سازد، اما ممکن است خیلی «سرد» به نظر برسد. مخاطب ایرانی هم به داده اهمیت می‌دهد هم به «آدمیت» پشت آن. یک Brand Voice Document کمکت می‌کند این تعادل را پیدا کنی.'
+  },
+  rebel_entertainer: {
+    name: 'مخالف خلاق',
+    subtitle: 'خلاف جریان می‌روی و این را جذاب می‌کنی. مخاطب می‌داند با تو وقتش تلف نمی‌شود. حالا باید این صدای منحصر‌به‌فرد را ساختارمند کنی.',
+    scores: [
+      { label: 'صداقت', value: 79, note: 'خودت هستی، نه نقش', level: 'mid' },
+      { label: 'تخصص', value: 72, note: 'باید بیشتر نمایش داده شود', level: 'mid' },
+      { label: 'شخصیت', value: 95, note: 'قوی‌ترین بُعد صدایت', level: 'high' },
+      { label: 'تمایز', value: 87, note: 'بازار ایران به این نیاز دارد', level: 'high' }
+    ],
+    positive: ['جسور', 'اصیل', 'خلاق', 'غیرمنتظره', 'شجاع'],
+    negative: ['محترمانه', 'به قول کارشناسان', 'در واقع', 'باید بدانید', 'اجازه دهید'],
+    caption: 'همه آژانس‌ها می‌گویند «ما با شما فرق داریم». اما وقتی از آن‌ها می‌پرسی چطور، جواب‌شان یکی است: «تیم متخصص، خروجی باکیفیت، رشد فالوور». یعنی هیچ‌کدام متفاوت نیستند.',
+    warning: 'شخصیت قوی داری، اما شخصیت قوی بدون سیستم، انرژی تلف می‌شود. مخاطبت دوستت دارد ولی نمی‌داند دقیقاً چطور کمکش می‌کنی. این شکاف باید پر شود.'
+  }
+};
+
+// ─── LOGIC ───
+function getArchetype() {
+  const role = answers.q1 || '';
+  const tone = answers.q3 || '';
+  const statement = answers.q5 || '';
+
+  if ((role === 'challenger' || statement === 'honest' || statement === 'rebel') && (tone === 'bold')) {
+    return archetypes.challenger_honest;
+  } else if ((role === 'educator' || role === 'curator') && (tone === 'warm' || tone === 'analytical')) {
+    if (tone === 'analytical' || statement === 'guide') return archetypes.analytical_expert;
+    return archetypes.warm_educator;
+  } else if (tone === 'playful' || role === 'entertainer') {
+    return archetypes.rebel_entertainer;
+  } else if (tone === 'analytical') {
+    return archetypes.analytical_expert;
+  } else if (tone === 'bold' || statement === 'rebel') {
+    return archetypes.challenger_honest;
+  } else if (tone === 'warm' || statement === 'friend') {
+    return archetypes.warm_educator;
+  }
+  return archetypes.challenger_honest;
+}
+
+// ─── NAVIGATION ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress(q) {
+  const container = document.getElementById('progressContainer');
+  if (q === 'intro' || q === 'loading' || q === 'result') {
+    container.style.display = 'none';
+    return;
+  }
+  container.style.display = 'flex';
+  const num = parseInt(q.replace('q', ''));
+  const pct = ((num - 1) / TOTAL_QUESTIONS) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `سوال ${toPersianNum(num)} از ${toPersianNum(TOTAL_QUESTIONS)}`;
+}
+
+function toPersianNum(n) {
+  return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+}
+
+function startQuiz() {
+  showScreen('q1');
+  updateProgress('q1');
+}
+
+function goBack(to) {
+  showScreen(to);
+  updateProgress(to);
+}
+
+// ─── SELECT OPTION ───
+function selectOption(qId, value, el) {
+  const container = document.getElementById(qId + '-options');
+  container.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[qId] = value;
+
+  setTimeout(() => {
+    const next = { q1: 'q2', q2: 'q3', q3: 'q4', q4: 'q5', q5: 'q6' };
+    if (next[qId]) {
+      showScreen(next[qId]);
+      updateProgress(next[qId]);
+    }
+  }, 320);
+}
+
+// ─── SUBMIT ───
+function submitQuiz() {
+  const text = document.getElementById('q6-text').value.trim();
+  answers.q6 = text;
+  showScreen('loading');
+  updateProgress('loading');
+  runLoadingSequence();
+}
+
+function runLoadingSequence() {
+  const steps = ['ls1', 'ls2', 'ls3', 'ls4'];
+  let i = 0;
+
+  const tick = setInterval(() => {
+    if (i > 0) {
+      document.getElementById(steps[i - 1]).classList.remove('active');
+      document.getElementById(steps[i - 1]).classList.add('done');
+    }
+    if (i < steps.length) {
+      document.getElementById(steps[i]).classList.add('active');
+      i++;
+    } else {
+      clearInterval(tick);
+      setTimeout(showResult, 600);
+    }
+  }, 700);
+}
+
+function showResult() {
+  const arch = getArchetype();
+
+  document.getElementById('resultArchetype').textContent = arch.name;
+  document.getElementById('resultSubtitle').textContent = arch.subtitle;
+  document.getElementById('sampleCaption').textContent = arch.caption;
+  document.getElementById('warningText').textContent = arch.warning;
+
+  // scores
+  const scoreSection = document.getElementById('scoreSection');
+  scoreSection.innerHTML = arch.scores.map(s => `
+    <div class="score-card ${s.level}">
+      <p class="score-label">${s.label}</p>
+      <p class="score-value">${toPersianNum(s.value)}</p>
+      <p class="score-note">${s.note}</p>
+    </div>
+  `).join('');
+
+  // words
+  const posEl = document.getElementById('positiveWords');
+  const negEl = document.getElementById('negativeWords');
+  posEl.innerHTML = arch.positive.map(w => `<span class="word-tag positive">${w}</span>`).join('');
+  negEl.innerHTML = arch.negative.map(w => `<span class="word-tag negative">${w}</span>`).join('');
+
+  showScreen('result');
+  updateProgress('result');
+}
+
+// ─── EMAIL ───
+function submitEmail() {
+  const email = document.getElementById('emailInput').value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById('emailInput').style.outline = '2px solid #C4541A';
+    document.getElementById('emailInput').placeholder = 'لطفاً ایمیل معتبر وارد کن';
+    return;
+  }
+  document.getElementById('ctaForm').style.display = 'none';
+  document.getElementById('successMsg').classList.add('visible');
+  // Here you'd send to your backend / Mailchimp / etc.
+  console.log('Email captured:', email, 'Archetype:', answers);
+}
+
+// ─── SHARE ───
+function shareResult() {
+  const arch = getArchetype();
+  const text = `صدای برندم "${arch.name}" است.\nامتیاز صداقت: ${arch.scores[0].value} از ۱۰۰\n\nخودت هم تست بده: [لینک]`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.share-btn');
+      btn.textContent = '✓ کپی شد!';
+      setTimeout(() => { btn.textContent = '📋 کپی نتیجه'; }, 2000);
+    });
+  }
+}
+</script>
+</body>
+</html>
